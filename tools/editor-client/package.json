@@ -11,7 +11,7 @@
     "@codemirror/state": "6.5.2",
     "@codemirror/view": "6.38.1",
     "vscode-oniguruma": "2.0.1",
-    "vscode-textmate": "9.3.2"
+    "vscode-textmate": "9.4.0"
   },
   "engines": {
     "npm": ">=11.10.0"
