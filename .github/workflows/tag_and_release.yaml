@@ -68,7 +68,7 @@ jobs:
       # `[project] version` in pyproject.toml is the single source of truth -
       # src/bigfix_relevance_analyzer/__init__.py reads __version__ back out of
       # the installed package metadata, so there is no second place to bump.
-      # tomllib is stdlib on the 3.11+ this package requires, and the runner's
+      # tomllib is stdlib on the 3.11.5+ this package requires, and the runner's
       # preinstalled python is new enough, so no setup-python step is needed.
       - name: Read version from pyproject.toml
         id: getversion
