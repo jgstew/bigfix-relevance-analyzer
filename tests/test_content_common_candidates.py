@@ -7,7 +7,7 @@ that these tests can be copied upstream with the code, and a move or a
 switch-over that changes behavior fails a test instead of a user.
 
 Some of what is pinned may not be what anyone wants -- ``_unescaped`` decodes
-one byte per ``%xx`` escape, for one. That is deliberate: a behavior change
+one code point per ``%xx`` escape, for one. That is deliberate: a behavior change
 belongs in its own change, test first, not in the move.
 
 - :class:`~bigfix_relevance_analyzer.extract.SourceMap` and ``SourceSpan``
@@ -225,6 +225,11 @@ def _spans(body: str) -> tuple[list[tuple[int, int, str, bool]], list[int]]:
         ("{}", []),
         # line numbers are 1-based, offsets are into the whole body
         ("x\n{a}", [(2, 3, "a", False)]),
+        # offsets count code points, not UTF-8 bytes or UTF-16 units; a BOM
+        # is one code point like any other
+        ("\u00e9 {a}", [(1, 3, "a", False)]),
+        ("\U0001f600{a}", [(1, 2, "a", False)]),
+        ("\ufeff{a}", [(1, 2, "a", False)]),
     ],
 )
 def test_substitutions(body: str, expected: list[tuple[int, int, str, bool]]) -> None:
@@ -268,6 +273,15 @@ def test_heredoc_content_is_read_but_never_as_a_comment_or_condition() -> None:
             (6, 44, "d", False),
             (7, 51, "e", True),
         ],
+        [],
+    )
+
+
+def test_a_heredoc_terminator_may_be_padded_with_whitespace() -> None:
+    """The terminator line is compared stripped: `  EOF  ` closes the
+    heredoc, so the `if {c}` after it is a condition again."""
+    assert _spans("createfile until EOF\n{a}\n  EOF  \nif {c}") == (
+        [(2, 22, "a", False), (4, 37, "c", True)],
         [],
     )
 
@@ -422,6 +436,12 @@ def test_utf8_and_character_references_map_to_their_bytes() -> None:
     )
 
 
+def test_a_utf8_bom_is_counted_in_the_raw_offsets() -> None:
+    assert _elements(b"\xef\xbb\xbf<BES><Relevance>x</Relevance></BES>") == [
+        (("BES", "Relevance"), {}, "x", 1, (SourceSpan(0, 1, 19, 20, False),))
+    ]
+
+
 def test_a_document_not_in_utf8_gets_text_but_no_map() -> None:
     data = '<?xml version="1.0" encoding="ISO-8859-1"?><BES><Relevance>\u00e9</Relevance></BES>'
     assert _elements(data.encode("latin-1")) == [(("BES", "Relevance"), {}, "\u00e9", 1, None)]
@@ -444,24 +464,32 @@ def test_a_nested_relevant_element_takes_its_own_text_from_the_outer_one() -> No
 
 
 @pytest.mark.parametrize(
-    ("data", "message"),
+    ("data", "line", "message"),
     [
-        (b"<BES><Relevance>x</Relevance>", "no element found at column 30"),
+        (b"<BES><Relevance>x</Relevance>", 1, "no element found at column 30"),
         (
             b"<BES><Relevance>x</Relevance></BES><junk",
+            1,
             "junk after document element at column 36",
+        ),
+        # the line is expat's, and the column counts characters, not bytes:
+        # the two `\u00e9` are four bytes, and bytes would give column 28
+        (
+            "<BES>\n<Relevance>\u00e9\u00e9</Relevance><x".encode(),
+            2,
+            "unclosed token at column 26",
         ),
     ],
 )
 def test_a_document_that_does_not_parse_yields_nothing_and_says_why(
-    data: bytes, message: str
+    data: bytes, line: int, message: str
 ) -> None:
     problems: list[_ExtractionProblem] = []
     assert list(_iter_elements_expat(data, problems=problems)) == []
     assert problems == [
         _ExtractionProblem(
             code="xml-parse-error",
-            line=1,
+            line=line,
             message=f"the BES XML does not parse ({message}), so nothing in this file was linted",
             context="BES XML",
         )
@@ -495,6 +523,9 @@ def test_a_document_that_does_not_parse_only_logs_when_problems_are_not_asked_fo
         (b"&#;", None),
         # past the last code point
         (b"&#99999999;", None),
+        # chr() raises OverflowError for this on Python 3.11 and 3.12, and
+        # ValueError from 3.13; the answer is None either way
+        (b"&#x10000000000000000;", None),
     ],
 )
 def test_reference(raw: bytes, expected: str | None) -> None:
@@ -517,6 +548,10 @@ def test_reference(raw: bytes, expected: str | None) -> None:
         # an `&` with no `;` within reach
         (b"&ampx", 0, "<", None),
         (b"&" + b"x" * 20 + b";", 0, "<", None),
+        # the `;` is looked for in the 12 bytes from the `&`: a 12-byte
+        # reference maps, a 13-byte one -- valid XML -- does not
+        (b"&#000000060;", 0, "<", (12, True)),
+        (b"&#0000000060;", 0, "<", None),
         # bytes that are not the text at all
         (b"xyz", 0, "a", None),
     ],
@@ -579,6 +614,8 @@ def test_unescaped(content: str, expected: str) -> None:
         ("\u0130", "i\u0307", "i\u0307"),
         # every Unicode whitespace run collapses, not only ASCII
         ("a\u00a0\u2003b", "a b", "a b"),
+        # a BOM is not whitespace to str.split(), so it is kept
+        ("\ufeffName  Of", "\ufeffname of", "\ufeffname of"),
     ],
 )
 def test_normalize_phrase(text: str, lowered: str, folded: str) -> None:

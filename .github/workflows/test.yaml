@@ -92,12 +92,15 @@ jobs:
       # here rather than in addopts so that a partial run -- one test file,
       # or downstream.yaml's run of a single test -- is not held to the floor.
       - name: pytest
+        id: pytest
         run: uv run --frozen pytest --cov --cov-report=term-missing
 
       # the same table on the run's summary page; `--fail-under=0` because the
-      # pytest step above is the gate, and this one should report, not fail
+      # pytest step above is the gate, and this one should report, not fail.
+      # Skipped when pytest never ran (an earlier step failed): there would be
+      # no data, and `coverage report` would add a second red step.
       - name: coverage summary
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.pytest.outcome != 'skipped' }}
         run: uv run --frozen coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
 
       # same check as the `inspector-data` pre-commit hook: the generated
