@@ -136,9 +136,10 @@ show_missing = true
 # one rounded to a whole percent (95.6 would otherwise pass a floor of 96).
 precision = 2
 # A floor that is only ever raised (#286): set it to the measured total,
-# rounded down, whenever tests push the total up. Never lower it to make a
-# change pass. Measured with the Python version test.yaml runs (3.13).
-fail_under = 95
+# rounded down to one decimal, whenever tests push the total up. Never lower
+# it to make a change pass. Measured with the Python version test.yaml runs
+# (3.13): 95.83 at the start of #286, 95.96 after its tests.
+fail_under = 95.9
 exclude_also = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
