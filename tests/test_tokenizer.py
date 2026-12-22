@@ -485,3 +485,38 @@ def test_every_digit_like_code_point_roundtrips_through_tokenize() -> None:
             continue
         for text in (char, "1" + char, char + "1"):
             assert "".join(token.text for token in tokenize(text)) == text, hex(cp)
+
+
+# ---------------------------------------------------------------------------
+# normalize_phrase: the one "same name" key, public so apps share it
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("written", "key"),
+    [
+        ("Operating\n  System", "operating system"),
+        ("  name of  operating system\t", "name of operating system"),
+        ("", ""),
+        ("STRASSE", "strasse"),
+    ],
+)
+def test_normalize_phrase_folds_case_and_whitespace(written: str, key: str) -> None:
+    from bigfix_relevance_analyzer import normalize_phrase
+
+    assert normalize_phrase(written) == key
+
+
+def test_normalize_phrase_casefolds_only_when_asked() -> None:
+    from bigfix_relevance_analyzer import normalize_phrase
+
+    assert normalize_phrase("Strasse") == "strasse"
+    assert normalize_phrase("Strasse", fold=True) == "strasse"
+
+
+def test_normalize_phrase_is_exported_from_the_package() -> None:
+    import bigfix_relevance_analyzer
+    from bigfix_relevance_analyzer import tokenizer
+
+    assert "normalize_phrase" in bigfix_relevance_analyzer.__all__
+    assert bigfix_relevance_analyzer.normalize_phrase is tokenizer.normalize_phrase

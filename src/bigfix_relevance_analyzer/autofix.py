@@ -49,7 +49,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Final, Literal
 
 from bigfix_relevance_analyzer.analyzer import RelevanceAnalysis, analyze
-from bigfix_relevance_analyzer.tokenizer import _normalize_phrase
+from bigfix_relevance_analyzer.tokenizer import normalize_phrase
 from bigfix_relevance_analyzer.typecheck import _UNIQUE_VALUE, SINGULAR_REQUIRED
 
 if TYPE_CHECKING:
@@ -194,7 +194,7 @@ def _anchored(text: str, fix: TypeFix, code: str) -> TextEdit | None:
     """
     written = text[fix.start : fix.end]
     name = written.strip()
-    if not name or _normalize_phrase(name, fold=True) != _normalize_phrase(fix.expected, fold=True):
+    if not name or normalize_phrase(name, fold=True) != normalize_phrase(fix.expected, fold=True):
         return None
     start = fix.start + len(written) - len(written.lstrip())
     return TextEdit(start, start + len(name), fix.replacement, code)

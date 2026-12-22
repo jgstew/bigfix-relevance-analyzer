@@ -92,7 +92,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypeGuard
 
-from bigfix_relevance_analyzer.tokenizer import _normalize_phrase
+from bigfix_relevance_analyzer.tokenizer import normalize_phrase
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -271,7 +271,7 @@ def classify_relevance_dialect(text: str) -> Dialect | None:
     is available to both dialects needs the future relevance parser, not marker
     matching. See the module docstring for the traps the marker lists avoid.
     """
-    normalized = _normalize_phrase(_strip_non_code(text))
+    normalized = normalize_phrase(_strip_non_code(text))
     session = _has_session_evidence(normalized)
     client = bool(_CLIENT_MARKER_RE.search(normalized))
     if session and client:

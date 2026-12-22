@@ -52,7 +52,7 @@ from typing import TYPE_CHECKING, Any, Final
 from bigfix_relevance_analyzer import _inspector_data
 from bigfix_relevance_analyzer._serialize import _enums, _names
 from bigfix_relevance_analyzer.dialect import Dialect
-from bigfix_relevance_analyzer.tokenizer import _normalize_phrase
+from bigfix_relevance_analyzer.tokenizer import normalize_phrase
 
 if TYPE_CHECKING:
     # `typecheck` imports this module, so only the type checker may import it back.
@@ -1130,7 +1130,7 @@ def _normalize_query(query: str) -> str:
     have to be the same question. :func:`lookup` stays literal because it
     answers about an exact name.
     """
-    return _normalize_phrase(query)
+    return normalize_phrase(query)
 
 
 def _canonical_name(form: str, entries: tuple[Inspector, ...]) -> str:
