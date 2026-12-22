@@ -510,8 +510,9 @@ def test_normalize_phrase_folds_case_and_whitespace(written: str, key: str) -> N
 def test_normalize_phrase_casefolds_only_when_asked() -> None:
     from bigfix_relevance_analyzer import normalize_phrase
 
-    assert normalize_phrase("Strasse") == "strasse"
-    assert normalize_phrase("Strasse", fold=True) == "strasse"
+    # \u00df (sharp s) is escaped: this repo keeps its files ASCII.
+    assert normalize_phrase("Stra\u00dfe") == "stra\u00dfe"
+    assert normalize_phrase("Stra\u00dfe", fold=True) == "strasse"
 
 
 def test_normalize_phrase_is_exported_from_the_package() -> None:
