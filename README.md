@@ -543,9 +543,10 @@ work. Keeping this layer table-free makes it total: any input lexes, and the
 same input always lexes the same way, regardless of which dumps happen to exist.
 
 `normalize_phrase(text, *, fold=False)` (exported from the package) is the
-text-level key for "the same name": lower case, whitespace runs collapsed to one
-space, so `Operating\n  System` and `operating system` compare equal. Apps on
-the analyzer should use it rather than keep their own copy.
+text-level key for "the same name": lower case (`fold=True` uses `str.casefold`),
+whitespace runs collapsed to one space, so `Operating  System` split across a
+line break and `operating system` compare equal. Apps on the analyzer should use
+it rather than keep their own copy.
 
 ### Highlighting
 
