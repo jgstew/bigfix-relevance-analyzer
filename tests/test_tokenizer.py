@@ -15,6 +15,7 @@ from bigfix_relevance_analyzer.tokenizer import (
     Token,
     TokenKind,
     code_tokens,
+    normalize_phrase,
     tokenize,
 )
 
@@ -498,18 +499,14 @@ def test_every_digit_like_code_point_roundtrips_through_tokenize() -> None:
         ("Operating\n  System", "operating system"),
         ("  name of  operating system\t", "name of operating system"),
         ("", ""),
-        ("STRASSE", "strasse"),
+        ("\u00c9T\u00c9", "\u00e9t\u00e9"),
     ],
 )
 def test_normalize_phrase_folds_case_and_whitespace(written: str, key: str) -> None:
-    from bigfix_relevance_analyzer import normalize_phrase
-
     assert normalize_phrase(written) == key
 
 
 def test_normalize_phrase_casefolds_only_when_asked() -> None:
-    from bigfix_relevance_analyzer import normalize_phrase
-
     # \u00df (sharp s) is escaped: this repo keeps its files ASCII.
     assert normalize_phrase("Stra\u00dfe") == "stra\u00dfe"
     assert normalize_phrase("Stra\u00dfe", fold=True) == "strasse"
@@ -520,4 +517,5 @@ def test_normalize_phrase_is_exported_from_the_package() -> None:
     from bigfix_relevance_analyzer import tokenizer
 
     assert "normalize_phrase" in bigfix_relevance_analyzer.__all__
+    assert "normalize_phrase" in tokenizer.__all__
     assert bigfix_relevance_analyzer.normalize_phrase is tokenizer.normalize_phrase

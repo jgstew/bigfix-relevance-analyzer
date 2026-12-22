@@ -65,6 +65,7 @@ __all__ = [
     "Token",
     "TokenKind",
     "code_tokens",
+    "normalize_phrase",
     "tokenize",
 ]
 
