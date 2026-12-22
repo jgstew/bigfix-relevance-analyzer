@@ -127,5 +127,19 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
 
 [tool.coverage.run]
-source = ["src"]
+source = ["bigfix_relevance_analyzer"]
 branch = true
+
+[tool.coverage.report]
+show_missing = true
+# Two decimals, so `fail_under` compares against the real total rather than
+# one rounded to a whole percent (95.6 would otherwise pass a floor of 96).
+precision = 2
+# A floor that is only ever raised (#286): set it to the measured total,
+# rounded down, whenever tests push the total up. Never lower it to make a
+# change pass. Measured with the Python version test.yaml runs (3.13).
+fail_under = 95
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
