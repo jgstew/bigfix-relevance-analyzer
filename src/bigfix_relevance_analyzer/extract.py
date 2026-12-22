@@ -1285,7 +1285,9 @@ def _iter_elements_expat(
                     source=(_TextSource(data, frame.indexes, frame.chunks) if mapped else None),
                 )
             )
-        if path:
+        # Always true: expat pairs every end tag with the start tag that
+        # pushed onto `path`. Kept as a guard, so the branch cannot be taken.
+        if path:  # pragma: no branch
             path.pop()
 
     parser.StartElementHandler = start_element
