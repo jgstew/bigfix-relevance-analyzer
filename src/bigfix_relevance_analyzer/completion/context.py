@@ -53,7 +53,7 @@ from bigfix_relevance_analyzer.dialect import Dialect
 from bigfix_relevance_analyzer.inspectors import InspectorKind
 from bigfix_relevance_analyzer.nodes import ItemOf, Node, Of, Reference, Whose
 from bigfix_relevance_analyzer.parser import try_parse
-from bigfix_relevance_analyzer.tokenizer import Token, TokenKind, _normalize_phrase, tokenize
+from bigfix_relevance_analyzer.tokenizer import Token, TokenKind, normalize_phrase, tokenize
 
 __all__ = [
     "CompletionContext",
@@ -130,7 +130,7 @@ def canonical(phrase: str) -> str | None:
     another row's plural too: ``windows`` (of an operating system) stays
     ``windows`` rather than becoming the plural of ``window`` (of a route).
     """
-    normalized = _normalize_phrase(phrase)
+    normalized = normalize_phrase(phrase)
     rows = inspectors.lookup(normalized, kind=InspectorKind.PROPERTY)
     if not rows:
         return None
@@ -151,7 +151,7 @@ def singular(row: inspectors.Inspector) -> str:
 def written_plural(phrase: str) -> bool:
     """Whether ``phrase`` is written plural: some row's plural and no row's
     singular (``windows`` is neither, being an operating system's own name)."""
-    normalized = _normalize_phrase(phrase)
+    normalized = normalize_phrase(phrase)
     rows = inspectors.lookup(normalized, kind=InspectorKind.PROPERTY)
     plural = any(
         row.plural_name is not None and row.plural_name.lower() == normalized for row in rows

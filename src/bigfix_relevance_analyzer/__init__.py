@@ -102,7 +102,13 @@ from bigfix_relevance_analyzer.nodes import node_at, nodes_at, to_mermaid, to_se
 from bigfix_relevance_analyzer.parser import MAX_PARSE_DEPTH, ParseError, ParseResult
 from bigfix_relevance_analyzer.parser import parse as parse_relevance
 from bigfix_relevance_analyzer.parser import try_parse as try_parse_relevance
-from bigfix_relevance_analyzer.tokenizer import Token, TokenKind, code_tokens, tokenize
+from bigfix_relevance_analyzer.tokenizer import (
+    Token,
+    TokenKind,
+    code_tokens,
+    normalize_phrase,
+    tokenize,
+)
 from bigfix_relevance_analyzer.typecheck import (
     CheckResult,
     Plurality,
@@ -224,6 +230,7 @@ __all__ = [
     "lookup",
     "node_at",
     "nodes_at",
+    "normalize_phrase",
     "parse_relevance",
     "plan_fix",
     "relevance_types",
