@@ -86,9 +86,19 @@ jobs:
               --python-version 3.15 --python-platform "$plat" --only-binary :all:
           done
 
-      # flags live in [tool.pytest.ini_options] in pyproject.toml, not here
+      # flags live in [tool.pytest.ini_options] in pyproject.toml, not here;
+      # coverage, with branches, is configured in [tool.coverage.*] there and
+      # fails this step below its `fail_under` floor (#286). `--cov` is given
+      # here rather than in addopts so that a partial run -- one test file,
+      # or downstream.yaml's run of a single test -- is not held to the floor.
       - name: pytest
-        run: uv run --frozen pytest
+        run: uv run --frozen pytest --cov --cov-report=term-missing
+
+      # the same table on the run's summary page; `--fail-under=0` because the
+      # pytest step above is the gate, and this one should report, not fail
+      - name: coverage summary
+        if: ${{ !cancelled() }}
+        run: uv run --frozen coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
 
       # same check as the `inspector-data` pre-commit hook: the generated
       # _inspector_data.py must still match the inspector dumps it came from

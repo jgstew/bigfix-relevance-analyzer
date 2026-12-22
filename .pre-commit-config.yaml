@@ -309,18 +309,16 @@ repos:
         pass_filenames: false
         files: ^(docs/reference/|tools/generate_reference_prose\.py|src/bigfix_relevance_analyzer/reference/_prose\.py)
         entry: uv run python tools/generate_reference_prose.py --check
-      # pytest-cov and [tool.coverage.run] were already configured but nothing
-      # enforced a number. The tree measures 98%; the floor is set at 95 so it
-      # is a ratchet against a real regression rather than a wall that fails on
-      # a single uncovered branch - same headroom convention as the
-      # bigfix-relevance-lint-examples thresholds below.
+      # The coverage floor is `fail_under` in [tool.coverage.report] in
+      # pyproject.toml, the same one .github/workflows/test.yaml enforces, so
+      # the two cannot drift apart (#286).
       - id: pytest
         name: pytest (see config in pyproject.toml)
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-push, manual]
-        entry: uv run --frozen pytest --cov --cov-fail-under=95
+        entry: uv run --frozen pytest --cov
       # Dogfoods lint.py against the package's own example corpus. Scoped to
       # tests/examples/ and to the suffixes extract_relevance_from_file()
       # actually recognizes, minus markdown: the .md examples are documentation
