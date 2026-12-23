@@ -16,7 +16,7 @@ belongs in its own change, test first, not in the move.
 - ``extract._iter_substitution_spans``
 - ``extract._iter_elements_expat`` (and the helpers that build its spans)
 - ``batchability._unescaped``
-- ``tokenizer._normalize_phrase``
+- ``tokenizer.normalize_phrase`` (public since #290)
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ from bigfix_relevance_analyzer.extract import (
     _text_spans,
     extract_relevance_from_bes_xml,
 )
-from bigfix_relevance_analyzer.tokenizer import _normalize_phrase
+from bigfix_relevance_analyzer.tokenizer import normalize_phrase
 
 # --- SourceSpan / SourceMap -------------------------------------------------
 
@@ -600,7 +600,7 @@ def test_unescaped(content: str, expected: str) -> None:
     assert _unescaped(content) == expected
 
 
-# --- tokenizer._normalize_phrase -------------------------------------------
+# --- tokenizer.normalize_phrase --------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -619,5 +619,5 @@ def test_unescaped(content: str, expected: str) -> None:
     ],
 )
 def test_normalize_phrase(text: str, lowered: str, folded: str) -> None:
-    assert _normalize_phrase(text) == lowered
-    assert _normalize_phrase(text, fold=True) == folded
+    assert normalize_phrase(text) == lowered
+    assert normalize_phrase(text, fold=True) == folded
