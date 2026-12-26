@@ -146,7 +146,7 @@
   "dependencies": {
     "@bytecodealliance/preview2-shim": "0.30.0",
     "vscode-jsonrpc": "10.0.0",
-    "vscode-languageclient": "11.0.0"
+    "vscode-languageclient": "12.0.0"
   },
   "devDependencies": {
     "@bytecodealliance/jco": "1.39.0",
